@@ -2,3 +2,4 @@
 package_name = "org.rgbtools"
 cdylib_name = "rgblibuniffi"
 android = true
+java_8_compatible = true

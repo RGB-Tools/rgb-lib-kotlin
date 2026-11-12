@@ -56,6 +56,9 @@ class SmokeTest {
                     AssetSchema.CFA,
                     AssetSchema.IFA,
                 ),
+            allowRecklessSchemas = false,
+            addressReuseVanilla = false,
+            addressReuseColoredAuto = false,
         )
 
     private fun singlesigKeys(keys: Keys) =
@@ -156,7 +159,7 @@ class SmokeTest {
             assertEquals(emptyList<AssetCfa>(), assets.cfa)
             assertEquals(emptyList<AssetIfa>(), assets.ifa)
             assertTrue(wallet.listUnspents(null, false, true).isEmpty())
-            assertTrue(wallet.listTransfers(null).isEmpty())
+            assertTrue(wallet.listTransfers(AssetFilter.AnyOrNone, TransferScope.All).isEmpty())
             assertTrue(wallet.listPendingVanillaTxs().isEmpty())
             assertTrue(wallet.listTransactions(null, true).isEmpty())
         }
