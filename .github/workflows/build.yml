@@ -66,6 +66,7 @@ jobs:
       # the library and the test APK are built in a separate gradle invocation,
       # as they need the files produced by the previous one
       - name: Build library and test APK
+        id: build-apk
         run: ./gradlew :android:assembleRelease :android:assembleDebugAndroidTest
 
       - name: Enable KVM
@@ -86,8 +87,9 @@ jobs:
           disable-animations: true
           script: ./gradlew :android:connectedDebugAndroidTest
 
+      # run even if the smoke test on API 36 fails, but only if there is an APK
       - name: Run smoke test on API 30
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build-apk.outcome == 'success' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
