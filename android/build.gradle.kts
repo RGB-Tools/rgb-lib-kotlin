@@ -65,7 +65,7 @@ afterEvaluate {
             create<MavenPublication>("maven") {
                 groupId = "org.rgbtools"
                 artifactId = "rgb-lib-android"
-                version = "0.3.0-beta.7"
+                version = "0.3.0-beta.8"
                 from(components["release"])
 
                 pom {
