@@ -16,7 +16,16 @@ val jniLibsDir = "$androidPath/src/main/jniLibs/"
 
 val androidNdkRoot = System.getenv("ANDROID_NDK_ROOT")
 
-val cargoBuildCommonArgs: MutableList<String> = mutableListOf("build", "--release", "--target")
+// rgb-lib enables overflow checks in its release profile, to make overflow bugs
+// fail loudly instead of producing wrong amounts, but the uniffi crate is a
+// separate workspace that doesn't inherit it
+val cargoBuildCommonArgs: MutableList<String> = mutableListOf(
+    "build",
+    "--release",
+    "--config",
+    "profile.release.overflow-checks=true",
+    "--target",
+)
 
 // clean up the previously built native libs, so that stale ones don't end up
 // in the library if the current build doesn't produce all of them
