@@ -1,4 +1,5 @@
 # Rust toolchain used to build the library, in docker, locally and in CI
+# use an exact version: the native libs are checked to match it before publishing
 [toolchain]
 channel = "1.100.1"
 profile = "minimal"

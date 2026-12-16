@@ -140,6 +140,12 @@ Setup the following android environment variables:
 - `ANDROID_HOME` (`export ANDROID_HOME="$ANDROID_SDK_ROOT"`)
 - `ANDROID_NDK_ROOT` (`export ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/25.2.<NDK_VERSION>`)
 
+Publishing doesn't build the native libraries and the bindings file, but
+packages the ones produced by the last `:android:buildAndroidLib` run (see the
+[Build](#build) section), so run it first. The publishing tasks fail if the
+native libraries are missing or have not been built with the Rust version
+defined in the `rust-toolchain.toml` file.
+
 #### To local Maven repository
 
 Publish the library to your local Maven repository:

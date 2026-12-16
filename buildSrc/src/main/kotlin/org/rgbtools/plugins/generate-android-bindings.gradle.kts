@@ -1,5 +1,6 @@
 package org.rgbtools.plugins
 
+import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
 import org.gradle.kotlin.dsl.register
 
 val llvmArchPath = when (operatingSystem) {
@@ -11,6 +12,7 @@ val llvmArchPath = when (operatingSystem) {
 val androidPath = "${project.projectDir}/../android"
 val rgbLibUniffiPath = "${project.projectDir}/../rgb-lib/bindings/uniffi"
 val uniffiConfigPath = "${project.projectDir}/../uniffi-config.toml"
+val rustToolchainPath = "${project.projectDir}/../rust-toolchain.toml"
 
 val jniLibsDir = "$androidPath/src/main/jniLibs/"
 
@@ -143,4 +145,61 @@ tasks.register("buildAndroidLib") {
         moveNativeAndroidLibs,
         generateAndroidBindings
     )
+}
+
+// return the rustc versions found in the given native lib, which rustc records
+// in its .comment section as "rustc version <version> (<commit> <date>)"
+fun rustcVersions(lib: File): Set<String> {
+    val bytes = lib.readBytes()
+    val marker = "rustc version ".toByteArray(Charsets.US_ASCII)
+    val versions = mutableSetOf<String>()
+    var i = 0
+    search@ while (i <= bytes.size - marker.size) {
+        for (j in marker.indices) {
+            if (bytes[i + j] != marker[j]) {
+                i++
+                continue@search
+            }
+        }
+        val start = i + marker.size
+        var end = start
+        while (end < bytes.size && bytes[end] != ' '.code.toByte() && bytes[end] != 0.toByte()) end++
+        versions += String(bytes, start, end - start, Charsets.US_ASCII)
+        i = end
+    }
+    return versions
+}
+
+// publishing doesn't build the native libs, it packages the ones built last:
+// check they exist and have been built with the rust-toolchain.toml version
+val checkNativeAndroidLibs by tasks.register("checkNativeAndroidLibs") {
+    group = "RgbTools"
+    description = "Check the native libs have been built with the expected Rust version"
+
+    val toolchainFile = file(rustToolchainPath)
+    val nativeLibs = listOf("arm64-v8a", "x86_64").map { file("$jniLibsDir$it/librgblibuniffi.so") }
+
+    doLast {
+        val channel = Regex("""^\s*channel\s*=\s*"([^"]+)"""", RegexOption.MULTILINE)
+            .find(toolchainFile.readText())?.groupValues?.get(1)
+            ?: throw GradleException("Toolchain channel not found in $toolchainFile")
+        nativeLibs.forEach { lib ->
+            if (!lib.exists()) {
+                throw GradleException("Native lib $lib not found, run the buildAndroidLib task")
+            }
+            val versions = rustcVersions(lib)
+            if (versions != setOf(channel)) {
+                val found = versions.joinToString().ifEmpty { "unknown" }
+                throw GradleException(
+                    "Native lib $lib built with rustc $found instead of $channel " +
+                        "(from rust-toolchain.toml), run the buildAndroidLib task"
+                )
+            }
+        }
+        println("Native libs built with rustc $channel")
+    }
+}
+
+tasks.withType<AbstractPublishToMaven>().configureEach {
+    dependsOn(checkNativeAndroidLibs)
 }
