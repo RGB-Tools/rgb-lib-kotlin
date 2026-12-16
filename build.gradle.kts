@@ -16,7 +16,7 @@ plugins {
 }
 
 group = "org.rgbtools"
-version = "0.3.0-beta.8"
+version = "0.3.0-beta.8.1"
 
 allprojects {
     repositories {
