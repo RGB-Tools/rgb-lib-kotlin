@@ -1,0 +1,6 @@
+# Rust toolchain used to build the library, in docker, locally and in CI
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt"]
+targets = ["aarch64-linux-android", "x86_64-linux-android"]

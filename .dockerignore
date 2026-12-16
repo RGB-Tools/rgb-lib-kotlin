@@ -10,4 +10,5 @@
 !/gradle
 !/gradle.properties
 !/gradlew
+!/rust-toolchain.toml
 !/settings.gradle.kts

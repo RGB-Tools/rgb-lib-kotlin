@@ -1,10 +1,14 @@
-FROM rust:1.97-slim-trixie
+FROM debian:trixie-slim
+
+# same paths as the official rust image
+ENV RUSTUP_HOME="/usr/local/rustup" CARGO_HOME="/usr/local/cargo"
+ENV PATH="$CARGO_HOME/bin:$PATH"
 
 RUN mkdir -p /usr/share/man/man1 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-        adduser cmake g++ git gosu libpcre2-dev libssl-dev make openjdk-21-jdk \
-        pkg-config unzip wget \
+        adduser ca-certificates cmake g++ git gosu libpcre2-dev libssl-dev make \
+        openjdk-21-jdk pkg-config unzip wget \
     && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 ARG USER="rgb-lib-kotlin"
@@ -31,12 +35,17 @@ RUN yes | $ANDROID_SDK_ROOT/cmdline-tools/bin/sdkmanager --sdk_root=$ANDROID_SDK
         "ndk;$NDK_VERSION" \
         "cmake;3.22.1"
 
-RUN rustup target add \
-        aarch64-linux-android \
-        x86_64-linux-android \
-    && rustup component add rustfmt
-
 WORKDIR $USER_HOME/rgb-lib-kotlin
+
+# install the toolchain defined in rust-toolchain.toml, with no other one
+USER root
+COPY rust-toolchain.toml .
+RUN wget -qO- https://sh.rustup.rs \
+        | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none \
+    && rustup toolchain install \
+    && chmod -R a+w "$RUSTUP_HOME" "$CARGO_HOME"
+USER "$USER"
+
 COPY . .
 
 RUN ./gradlew -v

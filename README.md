@@ -68,11 +68,12 @@ Setup the following environment variables:
 Note: NDK version 25.2.x can be installed via android studio (SDK Manager) or
 command-line tools (sdkmanager).
 
-Add the required Android rust targets:
+The Rust toolchain, with the required Android targets, is defined in the
+`rust-toolchain.toml` file, which is also used by the docker build and CI.
+Install it with:
 
 ```bash
-rustup target add aarch64-linux-android
-rustup target add x86_64-linux-android
+rustup toolchain install
 ```
 
 Build the Android library:
